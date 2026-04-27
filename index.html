@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZenQuest | HEAVEN OS ELITE</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css"/>
+
+<style>
+:root{
+    --accent:#ff7eb3;
+    --accent2:#7afcff;
+    --text:#ffffff;
+}
+
+body{
+    font-family:'Plus Jakarta Sans',sans-serif;
+    margin:0;
+    padding:20px;
+    display:flex;
+    justify-content:center;
+    min-height:100vh;
+    color:var(--text);
+    background:linear-gradient(135deg,#ffd6e8,#c2f5ff,#f7d8ff);
+}
+
+/* LOGIN PAGE */
+#loginPage{
+    position:fixed;
+    inset:0;
+    background:linear-gradient(135deg,#ffd6e8,#c2f5ff,#f7d8ff);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+}
+
+.login-box{
+    background:rgba(255,255,255,0.45);
+    backdrop-filter:blur(12px);
+    padding:35px;
+    border-radius:20px;
+    width:320px;
+    text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,0.15);
+}
+
+.login-box h1{
+    color:#6b3eff;
+    margin-bottom:20px;
+}
+
+.login-box input{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    margin-bottom:12px;
+    font-size:15px;
+}
+
+.container{
+    width:100%;
+    max-width:1100px;
+    display:grid;
+    grid-template-columns:1.6fr 1fr;
+    gap:20px;
+}
+
+.top-nav{
+    grid-column:1/-1;
+    display:flex;
+    justify-content:space-between;
+    padding:15px;
+    background:rgba(255,255,255,0.45);
+    border-left:5px solid var(--accent);
+    border-radius:14px;
+    color:#333;
+}
+
+.tile{
+    background:rgba(255,255,255,0.45);
+    backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,0.4);
+    padding:25px;
+    border-radius:18px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.08);
+    color:#333;
+}
+
+h2{
+    background:linear-gradient(90deg,#ff4fa3,#5e60ff);
+    -webkit-background-clip:text;
+    color:transparent;
+}
+
+.timer-val{
+    font-size:5rem;
+    color:#6b3eff;
+}
+
+.btn{
+    background:linear-gradient(90deg,#ff7eb3,#7afcff);
+    border:none;
+    color:#111;
+    font-weight:800;
+    padding:10px 16px;
+    border-radius:12px;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+#map{
+    height:200px;
+    border-radius:12px;
+}
+
+#previewImg{
+    margin-top:15px;
+    display:none;
+    width:250px;
+    border-radius:10px;
+    box-shadow:0 0 15px rgba(0,0,0,0.15);
+}
+
+.leaflet-routing-container{
+    display:none !important;
+}
+
+.top-rank{
+    color:#6b3eff;
+    font-weight:bold;
+    border:2px solid #ff7eb3;
+    padding:6px;
+    border-radius:8px;
+    box-shadow:0 0 10px rgba(255,126,179,0.5);
+}
+
+/* MOOD EMOJIS */
+.mood-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-top:10px;
+}
+
+.mood-row span{
+    font-size:38px;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.mood-row span:hover{
+    transform:scale(1.2);
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+    <div class="login-box">
+        <h1> ZenQuest Login</h1>
+       <input type="text" id="username" placeholder="Enter Name">
+        <input type="password" placeholder="Password">
+        <button class="btn" onclick="enterSite()">Enter</button>
+    </div>
+</div>
+
+<div class="container">
+
+<div class="tile" style="grid-column:1/-1; text-align:center;">
+<h1 id="welcomeText" style="margin:0; font-size:38px; color:#6b3eff;">🌸 Your Mental Wellness Space</h1>
+<p style="margin-top:8px; font-size:16px; color:#444;">
+Relax • Focus • Breathe • Heal • Grow
+</p>
+</div>
+
+<div class="top-nav">
+<div><strong>ZENQUEST // BCA_OS_v5</strong></div>
+<div>XP: <span id="xpVal">1450</span></div>
+</div>
+
+<!-- RANKINGS -->
+<div class="tile">
+<h2>Campus Rankings</h2>
+<div class="ranking-item top-rank">👑01. PRAKHAR_DSAI [LVL 15]</div>
+<div class="ranking-item">02. KRISHH_DSAI [LVL 12]</div>
+<div class="ranking-item">03. VAIBHAV_DSAI [LVL 10]</div>
+<div class="ranking-item">04. KRISHNA_DSAI [LVL 08]</div>
+<div class="ranking-item">05. HITESH_DSAI [LVL 06]</div>
+</div>
+
+<!-- TIMER -->
+<div class="tile">
+<h2>Syllabus Slayer</h2>
+<div id="studyDisp" class="timer-val">25:00</div>
+<p>IDLE</p>
+<button class="btn" id="studyBtn" onclick="toggleStudy()">Start</button>
+</div>
+
+<!-- MOOD -->
+<div class="tile">
+<h2>Vibe Calibration</h2>
+
+<div class="mood-row">
+<span onclick="updateMood(20)">🤩</span>
+<span onclick="updateMood(50)">😐</span>
+<span onclick="updateMood(80)">😫</span>
+<span onclick="updateMood(100)">😪</span>
+</div>
+
+<div style="background:#ddd;height:6px;margin:15px 0;border-radius:10px;">
+<div id="moodBar" style="background:#ff7eb3;height:100%;width:30%;border-radius:10px;"></div>
+</div>
+</div>
+
+<!-- BREATH -->
+<div class="tile">
+<h2>Breathwork</h2>
+<div id="breathDisp" class="timer-val">60</div>
+<button class="btn" id="breathBtn" onclick="startBreath()">Start</button>
+</div>
+
+<!-- MAP -->
+<div class="tile" style="grid-column:1/-1;">
+<h2>HEAVEN Map</h2>
+
+<div id="map"></div>
+
+<div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
+<button class="btn" onclick="navigateTo('garden')">🌿 Garden</button>
+<button class="btn" onclick="navigateTo('ground')">🏟 Ground</button>
+<button class="btn" onclick="navigateTo('library')">📚 Library</button>
+
+<button class="btn" id="followBtn" onclick="toggleFollow()">📍 Follow: OFF</button>
+</div>
+
+<div style="text-align:center;">
+<img id="previewImg">
+</div>
+
+</div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+
+<script>
+let followUser = false;
+let xp = 1450;
+
+// LOGIN
+function enterSite(){
+
+    let name = document.getElementById("username").value;
+
+    if(name.trim() == ""){
+        name = "Guest";
+    }
+
+    document.getElementById("loginPage").style.display="none";
+
+    document.getElementById("welcomeText").innerText =
+    "🌸 Welcome, " + name;
+
+    initMap();
+}
+
+// XP UPDATE
+function updateLevel(){
+    document.getElementById("xpVal").innerText = xp;
+}
+
+// FOLLOW
+function toggleFollow(){
+    followUser = !followUser;
+    document.getElementById("followBtn").innerText =
+    followUser ? "📍 Follow: ON" : "📍 Follow: OFF";
+}
+
+// MOOD
+function updateMood(val){
+    document.getElementById("moodBar").style.width = val+"%";
+    xp += 10;
+    updateLevel();
+}
+
+// STUDY TIMER
+let studySeconds = 1500;
+let studyInterval = null;
+let isRunning = false;
+
+function toggleStudy(){
+    const btn = document.getElementById("studyBtn");
+
+    if(!isRunning){
+        isRunning = true;
+        btn.innerText = "Pause";
+
+        studyInterval = setInterval(()=>{
+            studySeconds--;
+
+            let m = Math.floor(studySeconds/60);
+            let s = studySeconds%60;
+
+            document.getElementById("studyDisp").innerText =
+            m + ":" + (s<10?"0":"") + s;
+
+            if(studySeconds<=0){
+                clearInterval(studyInterval);
+                xp += 200;
+                updateLevel();
+                btn.innerText="Restart";
+                isRunning=false;
+                studySeconds=1500;
+            }
+        },1000);
+
+    }else{
+        clearInterval(studyInterval);
+        btn.innerText="Resume";
+        isRunning=false;
+    }
+}
+
+// BREATHWORK
+let breathSeconds = 60;
+let breathInterval = null;
+let breathRunning = false;
+
+function startBreath(){
+    const btn = document.getElementById("breathBtn");
+
+    if(!breathRunning){
+
+        if(breathSeconds==0) breathSeconds=60;
+
+        breathRunning=true;
+        btn.innerText="Pause";
+
+        breathInterval=setInterval(()=>{
+
+            breathSeconds--;
+            document.getElementById("breathDisp").innerText=breathSeconds;
+
+            if(breathSeconds<=0){
+                clearInterval(breathInterval);
+                xp += 30;
+                updateLevel();
+                breathRunning=false;
+                btn.innerText="Restart";
+            }
+
+        },1000);
+
+    }else{
+        clearInterval(breathInterval);
+        breathRunning=false;
+        btn.innerText="Resume";
+    }
+}
+
+// MAP
+let map, routeControl, userMarker, userLatLng;
+
+const locations = {
+    garden:[26.953271,81.096802],
+    ground:[26.953127,81.098798],
+    library:[26.9528789,81.0968088]
+};
+
+function initMap(){
+
+    map = L.map('map').setView([26.9531,81.0975],17);
+    setTimeout(() => {
+   map.invalidateSize();
+}, 300);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    L.marker(locations.garden).addTo(map).bindPopup("🌿 Garden");
+    L.marker(locations.ground).addTo(map).bindPopup("🏟 Ground");
+    L.marker(locations.library).addTo(map).bindPopup("📚 Library");
+
+    navigator.geolocation.watchPosition(position=>{
+
+        userLatLng = [
+            position.coords.latitude,
+            position.coords.longitude
+        ];
+
+        if(!userMarker){
+            userMarker = L.marker(userLatLng).addTo(map);
+        }else{
+            userMarker.setLatLng(userLatLng);
+        }
+
+        if(followUser){
+            map.panTo(userLatLng);
+        }
+
+    });
+}
+
+// NAVIGATION
+function navigateTo(place){
+
+    if(!userLatLng){
+        alert("Wait for GPS...");
+        return;
+    }
+
+    if(routeControl){
+        map.removeControl(routeControl);
+    }
+
+    const img = document.getElementById("previewImg");
+    img.src = "images/" + place + ".jpeg";
+    img.style.display = "block";
+
+    routeControl = L.Routing.control({
+        waypoints:[
+            L.latLng(userLatLng),
+            L.latLng(locations[place])
+        ],
+        createMarker:()=>null,
+        show:false
+    }).addTo(map);
+}
+</script>
+
+</body>
+</html>
